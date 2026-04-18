@@ -3,3 +3,8 @@ bin/
 build/
 jacoco.exec
 .DS_Store
+
+# IDE (local; do not commit unless your course requires it)
+.idea/
+.vscode/
+*.iml

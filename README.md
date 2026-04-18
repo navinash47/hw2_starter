@@ -18,7 +18,7 @@ We'll use the ant build tool (`https://ant.apache.org/manual/installlist.html`) 
 
 ## Optional Working Files
 You may draft your answers in local markdown files (for example under `docs/`) while working, but these files are optional and are not required for grading.
-All written graded content must appear in `HW1_answers.pdf`.
+All written graded content must appear in your course submission PDF (e.g. `HW2_answers.pdf`) unless your instructor specifies otherwise.
 
 ## Build and Run
 
@@ -44,7 +44,7 @@ From the root directory (containing the build.xml file):
 
 3. Build and run tests: `ant test` (See the build/TEST-*.txt files for more details.)
 
-4. Generate the test coverage report: `ant coverage.report (See the coverage_report/index.html for more details.)
+4. Generate the test coverage report: `ant coverage.report` (see `coverage_report/index.html` for more details).
 
 5. Generate Javadoc: `ant document`
 
@@ -61,12 +61,26 @@ From the root directory (containing the build.xml file):
 
 The Expense Tracker application applies the MVC architecture pattern as follows:
 * **model** package: Contains the data model represented as a list of transactions, validation helpers (`InputValidation`), and persistence helpers (CSV import/export implementing shared `CSVConstants`).
-* **view** package: Contains the visualizations of the model and supports user interactions. The main window uses a **tabbed pane**: the **Data** tab holds the transaction table and add form; the **Analysis** tab is reserved for charts or summaries (the [XChart](https://knowm.org/open-source/xchart/) library is on the classpath for that purpose).
+* **view** package: Contains the visualizations of the model and supports user interactions. The main window uses a **tabbed pane**: the **Data** tab holds the transaction table and add form; the **Analysis** tab hosts **XChart**-based summaries (see below).
+* **visualization** package: Time-window filtering (`TransactionWindowFilter`) and **Strategy**-style chart builders (`ChartBuildingStrategy` and implementations) used by the Analysis tab.
 * **controller** package: Contains the application logic to process user interactions (add/delete transactions, open/save CSV files).
 
 ### Extensibility note
 
 Transaction export is expressed behind the **`TransactionExporter`** interface; **`CSVExporter`** is one concrete strategy. Additional formats can be added by implementing that interface without changing call sites that depend on the abstraction.
+
+Chart rendering uses **`ChartBuildingStrategy`** (line, bar, pie) with **`ChartStrategyFactory`**; new chart types can be added by implementing the interface and extending the factory.
+
+## Analysis tab (data visualization)
+
+Uses [XChart](https://knowm.org/open-source/xchart/) on the classpath.
+
+1. Open the **Analysis** tab. If there are **no transactions**, an error dialog explains that you need data from the **Data** tab first (same check when you click **Generate chart** with an empty model).
+2. Choose a **time window**: *Last 30 days*, *Previous calendar month*, or *Custom range* with **start** and **end** dates in **`dd-MM-yyyy`** form.
+3. Pick a **chart type** (line, bar, or pie) and click **Generate chart**.
+4. If no transaction timestamps fall in the window, you get a clear error; otherwise the chart appears in the lower panel.
+
+**Reflection (for your write-up, not auto-graded here):** Note one thing that made XChart easy and one challenge, each with a concrete example from this feature (e.g. builders and `XChartPanel` vs. tuning axis labels for many points).
 
 # Features
 
@@ -86,6 +100,9 @@ Transaction export is expressed behind the **`TransactionExporter`** interface; 
 * **Open a Transaction List:**
   In the 'File' menu, select the "Open File..." menu item.
   In the Open dialog, first select a valid input file and then click the 'Open' button.
+
+* **Analyze spending (Analysis tab):**
+  See [Analysis tab (data visualization)](#analysis-tab-data-visualization) above.
 
 # Solution
 
