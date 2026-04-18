@@ -7,9 +7,25 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.StringTokenizer;
 
-
+/**
+ * Loads transactions from a CSV file that uses {@link CSVConstants#COMMA_SEPARATOR}
+ * and the header format defined by {@link CSVConstants#CSV_HEADERS}.
+ */
 public class CSVImporter implements CSVConstants {
-	public List<Transaction> importTransactions(String inputFileName) throws IOException {
+
+  /** Creates a new importer with no persistent state. */
+  public CSVImporter() {
+  }
+
+  /**
+   * Reads a CSV file, skips the header row, and parses each subsequent line into a
+   * {@link Transaction} (using the package-private timestamp constructor for the date column).
+   *
+   * @param inputFileName path to the CSV file
+   * @return list of imported transactions, or {@code null} if {@code inputFileName} was {@code null}
+   * @throws IOException if the file cannot be read or a line is malformed
+   */
+  public List<Transaction> importTransactions(String inputFileName) throws IOException {
 		List<Transaction> importedTransactionsList = null;
 		if (inputFileName != null) {	
 			BufferedReader reader = new BufferedReader(new FileReader(inputFileName));
