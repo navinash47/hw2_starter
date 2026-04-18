@@ -1,15 +1,21 @@
 package controller;
 
 import java.io.IOException;
-import java.util.Arrays;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.List;
 
 import model.CSVExporter;
 import model.CSVImporter;
 import model.ExpenseTrackerModel;
-import model.InputValidation;
 import model.Transaction;
 import view.ExpenseTrackerView;
+import visualization.ChartBuildingStrategy;
+import visualization.ChartStrategyFactory;
+import visualization.ChartType;
+import visualization.TimeWindowPreset;
+import visualization.TransactionWindowFilter;
 
 /**
  * Provides the application programming layer to support the
@@ -20,6 +26,8 @@ import view.ExpenseTrackerView;
 public class ExpenseTrackerController {
 	private ExpenseTrackerModel model = new ExpenseTrackerModel();    
     private ExpenseTrackerView view = new ExpenseTrackerView(model);
+
+    private static final DateTimeFormatter CUSTOM_DAY = DateTimeFormatter.ofPattern("dd-MM-yyyy");
     
     public ExpenseTrackerController() {
     	super();
@@ -45,9 +53,23 @@ public class ExpenseTrackerController {
         view.getSaveAsMenuItem().addActionListener(e -> {	  
         	saveAs();
         });
+
+        view.getTabbedPanel().addChangeListener(e -> onTabChanged());
+
+        view.getAnalysisPanelView().getGenerateChartButton().addActionListener(e -> generateAnalysisChart());
         
         // Initialize view
         view.setVisible(true);
+    }
+
+    private void onTabChanged() {
+      if (view.getTabbedPanel().getSelectedIndex() != ExpenseTrackerView.ANALYSIS_TAB_INDEX) {
+        return;
+      }
+      if (model.getTransactions().isEmpty()) {
+        view.displayErrorMessage(
+            "No transactions to analyze. Add or import transactions on the Data tab first.");
+      }
     }
     
     public ExpenseTrackerModel getModel() {
@@ -123,5 +145,52 @@ public class ExpenseTrackerController {
     			view.displayErrorMessage(errorMessage);
     		}
     	}
+    }
+
+    /**
+     * Builds the analysis chart from the current model and analysis tab inputs.
+     */
+    public void generateAnalysisChart() {
+      if (model.getTransactions().isEmpty()) {
+        view.displayErrorMessage(
+            "No transactions to analyze. Add or import transactions on the Data tab first.");
+        return;
+      }
+      TimeWindowPreset preset = view.getAnalysisPanelView().getSelectedPreset();
+      LocalDate customStart = null;
+      LocalDate customEnd = null;
+      if (preset == TimeWindowPreset.CUSTOM_RANGE) {
+        String startText = view.getAnalysisPanelView().getCustomStartText().trim();
+        String endText = view.getAnalysisPanelView().getCustomEndText().trim();
+        if (startText.isEmpty() || endText.isEmpty()) {
+          view.displayErrorMessage("Please enter both start and end dates (dd-MM-yyyy).");
+          return;
+        }
+        try {
+          customStart = LocalDate.parse(startText, CUSTOM_DAY);
+          customEnd = LocalDate.parse(endText, CUSTOM_DAY);
+        } catch (DateTimeParseException ex) {
+          view.displayErrorMessage("Invalid date format. Use dd-MM-yyyy for both fields.");
+          return;
+        }
+        if (customEnd.isBefore(customStart)) {
+          view.displayErrorMessage("End date cannot be before start date.");
+          return;
+        }
+      }
+      List<Transaction> filtered;
+      try {
+        filtered = TransactionWindowFilter.filter(model.getTransactions(), preset, customStart, customEnd);
+      } catch (IllegalArgumentException ex) {
+        view.displayErrorMessage(ex.getMessage());
+        return;
+      }
+      if (filtered.isEmpty()) {
+        view.displayErrorMessage("No transactions fall within the selected time window.");
+        return;
+      }
+      ChartType chartType = view.getAnalysisPanelView().getSelectedChartType();
+      ChartBuildingStrategy strategy = ChartStrategyFactory.create(chartType);
+      view.getAnalysisPanelView().showChart(strategy.buildChartPanel(filtered));
     }
 }

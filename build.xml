@@ -72,6 +72,7 @@
 	               haltonfailure="false">
 	    		<formatter type="plain" usefile="false"/>
 	    		<test name="ExpenseTrackerTest"/>
+	    		<test name="visualization.TransactionWindowFilterTest"/>
 	        	<classpath path="bin"/>
 	        	<classpath location="${junit.jar}"/>
 	    		<classpath location="${xchart.jar}"/>

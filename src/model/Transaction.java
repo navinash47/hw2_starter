@@ -4,7 +4,6 @@ package model;
 import java.text.SimpleDateFormat;
 import java.util.Arrays;
 import java.util.Date;
-import java.util.List;
 
 public class Transaction {
 
@@ -31,6 +30,19 @@ public class Transaction {
 	  this.timestamp = this.generateTimestamp();
   }
   
+  /**
+   * Builds a transaction with an explicit timestamp (CSV import, tests, and back-dated rows).
+   * Validation matches the CSV path: amount and category are not re-validated here.
+   *
+   * @param amount stored amount
+   * @param category stored category label
+   * @param timestamp string in {@code dd-MM-yyyy HH:mm} form
+   * @return new instance
+   */
+  public static Transaction withTimestamp(double amount, String category, String timestamp) {
+    return new Transaction(amount, category, timestamp);
+  }
+
   /* package */ Transaction(double amount, String category, String timestamp) {
 	  this.amount = amount;
 	  this.category = category;

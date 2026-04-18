@@ -2,13 +2,10 @@ package view;
 
 
 import javax.swing.*;
-import javax.swing.table.DefaultTableModel;
 
 import model.ExpenseTrackerModel;
-import model.Transaction;
 
-import java.awt.*;
-import java.util.List; 
+import java.awt.*; 
 
 /**
  * Provides a visualization of a list of transactions along with
@@ -18,10 +15,14 @@ import java.util.List;
  */
 public class ExpenseTrackerView extends JFrame {
 
+  public static final int DATA_TAB_INDEX = 0;
+  public static final int ANALYSIS_TAB_INDEX = 1;
+
   private ExpenseTrackerModel model;
   
   private JTabbedPane tabbedPanel;
   private DataPanelView dataPanelView;
+  private AnalysisPanelView analysisPanelView;
   
   private JMenuItem fileOpenFileMenuItem;
   private JMenuItem fileSaveAsMenuItem;
@@ -33,6 +34,10 @@ public class ExpenseTrackerView extends JFrame {
   
   public DataPanelView getDataPanelView() {
 	  return this.dataPanelView;
+  }
+
+  public AnalysisPanelView getAnalysisPanelView() {
+    return analysisPanelView;
   }
   
   public JMenuItem getOpenFileMenuItem() {
@@ -69,9 +74,9 @@ public class ExpenseTrackerView extends JFrame {
     // Layout components
     tabbedPanel = new JTabbedPane();
     dataPanelView = new DataPanelView();
-    JPanel analysisPanel = new JPanel();
+    analysisPanelView = new AnalysisPanelView();
     tabbedPanel.add("Data", dataPanelView);
-    tabbedPanel.add("Analyis", analysisPanel);
+    tabbedPanel.add("Analysis", analysisPanelView);
     add(tabbedPanel);
   
     // Set frame properties
@@ -105,9 +110,8 @@ public class ExpenseTrackerView extends JFrame {
   } 
 
   public void refresh() {  
-    // Pass to view
     dataPanelView.refreshTable(model);
-  
+    analysisPanelView.clearChart();
   }
 
   // Other view methods

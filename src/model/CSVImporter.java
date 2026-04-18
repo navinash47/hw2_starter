@@ -19,7 +19,7 @@ public class CSVImporter implements CSVConstants {
 
   /**
    * Reads a CSV file, skips the header row, and parses each subsequent line into a
-   * {@link Transaction} (using the package-private timestamp constructor for the date column).
+   * {@link Transaction} via {@link Transaction#withTimestamp(double, String, String)} for the date column.
    *
    * @param inputFileName path to the CSV file
    * @return list of imported transactions, or {@code null} if {@code inputFileName} was {@code null}
@@ -42,7 +42,8 @@ public class CSVImporter implements CSVConstants {
 					String currentCategory = tokenizer.nextToken();
 					String currentDate = tokenizer.nextToken();
 
-					importedTransactionsList.add(new Transaction(currentAmount, currentCategory, currentDate));
+					importedTransactionsList.add(
+					    Transaction.withTimestamp(currentAmount, currentCategory, currentDate));
 				}
 				currentLineNumber++;
 			}
