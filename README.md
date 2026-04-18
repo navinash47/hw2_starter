@@ -52,12 +52,21 @@ From the root directory (containing the build.xml file):
 
 7. Clean generated artifacts (e.g., class files, javadoc files): `ant clean`
 
-# Architecture
+## Documentation (API)
+
+- **Source comments**: Public types in the `model` package that participate in CSV import/export (`CSVConstants`, `CSVImporter`, `CSVExporter`, and the `TransactionExporter` strategy interface) include Javadoc describing behavior and parameters.
+- **Generated HTML**: After `ant document`, browse to `jdoc/index.html` for the full API, including package summaries and cross-references (e.g. uses of `CSVConstants.COMMA_SEPARATOR`).
+
+## Architecture
 
 The Expense Tracker application applies the MVC architecture pattern as follows:
-* model package: Contains the data model represented as a list of transactions
-* view package: Contains the visualizations of the model and supports user interactions
-* controller package: Contains the application logic to process the user interactions
+* **model** package: Contains the data model represented as a list of transactions, validation helpers (`InputValidation`), and persistence helpers (CSV import/export implementing shared `CSVConstants`).
+* **view** package: Contains the visualizations of the model and supports user interactions. The main window uses a **tabbed pane**: the **Data** tab holds the transaction table and add form; the **Analysis** tab is reserved for charts or summaries (the [XChart](https://knowm.org/open-source/xchart/) library is on the classpath for that purpose).
+* **controller** package: Contains the application logic to process user interactions (add/delete transactions, open/save CSV files).
+
+### Extensibility note
+
+Transaction export is expressed behind the **`TransactionExporter`** interface; **`CSVExporter`** is one concrete strategy. Additional formats can be added by implementing that interface without changing call sites that depend on the abstraction.
 
 # Features
 
@@ -71,12 +80,12 @@ The Expense Tracker application applies the MVC architecture pattern as follows:
   The valid transaction disappears from the list, and the total cost updates automatically.
 
 * **Save the Transaction List:**
-  In the 'File' menu, select the 'Save As...' menu item
-  In the Save dialog, first select a valid output file and then click the 'Save' button
+  In the 'File' menu, select the 'Save As...' menu item.
+  In the Save dialog, first select a valid output file and then click the 'Save' button (paths are normalized to end in `.csv` when needed).
 
 * **Open a Transaction List:**
-  In the 'File' menu, select the "Open File..." menu item
-  In the Open dialog, first select a valid input file and then click the 'Open' button
+  In the 'File' menu, select the "Open File..." menu item.
+  In the Open dialog, first select a valid input file and then click the 'Open' button.
 
 # Solution
 
