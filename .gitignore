@@ -1,0 +1,5 @@
+# Ant / local build outputs (sources live under src/ and test/)
+bin/
+build/
+jacoco.exec
+.DS_Store
