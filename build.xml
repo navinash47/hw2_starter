@@ -42,6 +42,7 @@
 <!-- Compile the project -->
     <target name="compile" depends="init" description="Compile all sources">
         <javac includeantruntime="true" 
+               release="21"
                srcdir="src"
                destdir="bin"
                debug="yes">
@@ -53,6 +54,7 @@
 <!-- Compile the test suite -->
     <target name="compile.tests" depends="compile" description="Compile all tests">
         <javac includeantruntime="true" 
+               release="21"
                srcdir="test"
                destdir="bin"
                debug="yes">
@@ -71,8 +73,12 @@
 	        	   showoutput="true" 
 	               haltonfailure="false">
 	    		<formatter type="plain" usefile="false"/>
-	    		<test name="ExpenseTrackerTest"/>
-	    		<test name="visualization.TransactionWindowFilterTest"/>
+	    		<batchtest>
+	    			<fileset dir="test">
+	    				<include name="**/*Test.java"/>
+	    				<include name="*Test.java"/>
+	    			</fileset>
+	    		</batchtest>
 	        	<classpath path="bin"/>
 	        	<classpath location="${junit.jar}"/>
 	    		<classpath location="${xchart.jar}"/>

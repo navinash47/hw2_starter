@@ -2,8 +2,6 @@
 
 import static org.junit.Assert.assertEquals;
 
-import javax.swing.table.DefaultTableModel;
-
 import org.junit.Before;
 import org.junit.Test;
 
@@ -26,11 +24,14 @@ public class ExpenseTrackerTest {
 	controller = new ExpenseTrackerController();
   }
   
+  /*
+   * Test case: testInitialConfiguration
+   * Preconditions: setup() constructed a fresh ExpenseTrackerModel.
+   * Input / action: read model.getTransactions().size().
+   * Expected result: 0 transactions.
+   */
   @Test
   public void testInitialConfiguration() {
-    // There aren't any pre-conditions to be checked
-    // The setup method called the constructors
-    // Check the post-conditions
     assertEquals(0, model.getTransactions().size());
   }
 
@@ -51,6 +52,12 @@ public class ExpenseTrackerTest {
 	    assertEquals(amount, model.computeTransactionsTotalCost(), 0.001);
   }
   
+  /*
+   * Test case: testAddTransaction
+   * Preconditions: empty model (setup).
+   * Input / action: add Transaction(100.0, "Food").
+   * Expected result: one transaction; amount, category, and total match.
+   */
   @Test
   public void testAddTransaction() {
 	  double amount = 100.0;
@@ -58,31 +65,37 @@ public class ExpenseTrackerTest {
 	  this.testAddTransactionHelper(amount, category);
   }
   
+  /*
+   * Test case: testRemoveTransaction
+   * Preconditions: one transaction added via helper.
+   * Input / action: removeTransaction(0).
+   * Expected result: empty list; total cost 0.
+   */
   @Test
   public void testRemoveTransaction() {
-	  // Initialize: Add a new transaction
 	  double amount = 100.0;
 	  String category = "Food";
 	  this.testAddTransactionHelper(amount, category);
-	  // Remove that transaction
 	  model.removeTransaction(0);
-	  // Check the post-conditions
 	  assertEquals(0, model.getTransactions().size());
 	  assertEquals(0, model.computeTransactionsTotalCost(), 0.001);
   }
   
+  /*
+   * Test case: testAddTransactionE2E
+   * Preconditions: fresh controller and view; table initially has 0 data rows (plus total row after refresh — 0 before click).
+   * Input / action: set amount/category on DataPanelView; simulate Add button click.
+   * Expected result: table shows new row; total row reflects amount (row count includes total row per view).
+   */
   @Test
   public void testAddTransactionE2E() {
-	  // Perform initialization and check the preconditions
 	  double newAmount = 44.0;
 	  String newCategory = "Other";
 	  DataPanelView view = controller.getView().getDataPanelView();
 	  view.setAmount("" + newAmount);
 	  view.setCategory(newCategory);
 	  assertEquals(0, view.getTransactionsTableRowCount());
-	  // Call the unit under test: Add the new transaction
 	  view.getAddTransactionBtn().doClick();
-	  // Check the post-conditions
 	  assertEquals(2, view.getTransactionsTableRowCount());
 	  assertEquals(newAmount, view.getTransactionsTableValueAt(0, 1));
 	  assertEquals(newCategory, view.getTransactionsTableValueAt(0, 2));

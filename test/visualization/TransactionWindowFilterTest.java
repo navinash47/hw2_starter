@@ -14,6 +14,12 @@ import model.Transaction;
 
 public class TransactionWindowFilterTest {
 
+  /*
+   * Test case: customRangeIncludesBoundaryDays
+   * Preconditions: three transactions with known timestamps.
+   * Input / action: CUSTOM_RANGE Jan 1–31, 2024.
+   * Expected result: two transactions inside window.
+   */
   @Test
   public void customRangeIncludesBoundaryDays() {
     Transaction a = Transaction.withTimestamp(10, "food", "05-01-2024 10:00");
@@ -28,6 +34,12 @@ public class TransactionWindowFilterTest {
     assertTrue(out.contains(b));
   }
 
+  /*
+   * Test case: customRangeExcludesOutside
+   * Preconditions: one transaction in March.
+   * Input / action: filter to January 2024 only.
+   * Expected result: empty list.
+   */
   @Test
   public void customRangeExcludesOutside() {
     Transaction x = Transaction.withTimestamp(1, "other", "01-03-2024 00:00");
@@ -39,6 +51,12 @@ public class TransactionWindowFilterTest {
     assertTrue(out.isEmpty());
   }
 
+  /*
+   * Test case: emptyInputYieldsEmptyOutput
+   * Preconditions: empty transaction list.
+   * Input / action: LAST_30_DAYS filter.
+   * Expected result: empty list.
+   */
   @Test
   public void emptyInputYieldsEmptyOutput() {
     assertTrue(TransactionWindowFilter.filter(

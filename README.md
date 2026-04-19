@@ -48,7 +48,7 @@ From the root directory (containing the build.xml file):
 
 3. Build and run tests: `ant test` (See the build/TEST-*.txt files for more details.)
 
-4. Generate the test coverage report: run **`ant coverage.report` only** (it runs tests once under JaCoCo, then writes HTML). Do **not** chain `ant test` and `ant coverage.report` in one line, or tests may run twice and JaCoCo can fail. Open `coverage_report/index.html` in a browser; drill into **model →** `ExpenseTrackerModel` / `Transaction` for class-level line coverage.
+4. Generate the test coverage report: run **`ant coverage.report` only** (it runs tests once under JaCoCo, then writes HTML). Do **not** chain `ant test` and `ant coverage.report` in one line, or tests may run twice and JaCoCo can fail. Open `coverage_report/index.html` in a browser; go to **model** and open **`Transaction.html`** and **`ExpenseTrackerModel.html`** (the **application** classes — **not** `TransactionTest` / `ExpenseTrackerModelTest`, which are test sources and often show lower %). The **Lines** column on those two classes is what the homework refers to; package-level **model** totals are lower because other classes (e.g. CSVImporter) may have less coverage.
 
 5. Generate Javadoc: `ant document`
 
