@@ -40,11 +40,15 @@ From the root directory (containing the build.xml file):
 
 1. Build app: `ant compile`
 
-2. Run the app: `java -cp bin ExpenseTrackerApp`
+2. Run the app (include XChart on the classpath; use the **same JDK** you use for `ant`, e.g. JDK 21):
+
+   `java -cp "bin:lib/xchart-3.8.8.jar" ExpenseTrackerApp`
+
+   If you see `UnsupportedClassVersionError`, your `java` is older than the JDK that compiled the classes: run `ant clean compile` after setting `PATH` to JDK 21’s `bin` (see course JDK 21 requirement), or install a newer JRE to match.
 
 3. Build and run tests: `ant test` (See the build/TEST-*.txt files for more details.)
 
-4. Generate the test coverage report: `ant coverage.report` (see `coverage_report/index.html` for more details).
+4. Generate the test coverage report: run **`ant coverage.report` only** (it runs tests once under JaCoCo, then writes HTML). Do **not** chain `ant test` and `ant coverage.report` in one line, or tests may run twice and JaCoCo can fail. Open `coverage_report/index.html` in a browser; drill into **model →** `ExpenseTrackerModel` / `Transaction` for class-level line coverage.
 
 5. Generate Javadoc: `ant document`
 

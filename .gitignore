@@ -2,6 +2,7 @@
 bin/
 build/
 jacoco.exec
+coverage_report/
 .DS_Store
 
 # IDE (local; do not commit unless your course requires it)
