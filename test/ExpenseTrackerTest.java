@@ -1,13 +1,33 @@
 
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
+
+import java.awt.Window;
+import java.io.IOException;
+import java.lang.reflect.Field;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+
+import javax.swing.JComboBox;
+import javax.swing.JDialog;
+import javax.swing.JPanel;
+import javax.swing.SwingUtilities;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.knowm.xchart.XChartPanel;
 
 import controller.ExpenseTrackerController;
+import model.CSVConstants;
+import model.CSVImporter;
 import model.ExpenseTrackerModel;
 import model.Transaction;
+import view.AnalysisPanelView;
 import view.DataPanelView;
 import view.ExpenseTrackerView;
 
@@ -100,5 +120,111 @@ public class ExpenseTrackerTest {
 	  assertEquals(newAmount, view.getTransactionsTableValueAt(0, 1));
 	  assertEquals(newCategory, view.getTransactionsTableValueAt(0, 2));
 	  assertEquals(newAmount, view.getTransactionsTableValueAt(1, 3));
+  }
+
+  /**
+   * E2E: empty model + Generate chart leaves the placeholder (no XChart panel).
+   * Uses test-only reflection on {@link AnalysisPanelView} and a background helper to dismiss modal error dialogs.
+   */
+  @Test
+  public void e2eAnalysisGenerateWithEmptyModelKeepsPlaceholder() throws Exception {
+    Thread dismiss = startDismissErrorDialogs();
+    try {
+      controller.getView().getAnalysisPanelView().getGenerateChartButton().doClick();
+      assertTrue(isChartHostPlaceholder(controller.getView().getAnalysisPanelView()));
+    } finally {
+      dismiss.interrupt();
+    }
+  }
+
+  /**
+   * E2E: import CSV into the model (test-side), refresh, Analysis tab, Bar chart, Generate — chart host shows an
+   * {@link XChartPanel}.
+   */
+  @Test
+  public void e2eImportCsvThenBarChartShowsXChartPanel() throws Exception {
+    Path temp = Files.createTempFile("e2e-import-", ".csv");
+    try {
+      String ts = LocalDate.now().format(DateTimeFormatter.ofPattern("dd-MM-yyyy")) + " 12:00";
+      String body = CSVConstants.CSV_HEADERS + "\n10.0,food," + ts + "\n";
+      Files.writeString(temp, body, StandardCharsets.UTF_8);
+      reloadModelFromCsv(controller, temp);
+
+      ExpenseTrackerView v = controller.getView();
+      v.getTabbedPanel().setSelectedIndex(ExpenseTrackerView.ANALYSIS_TAB_INDEX);
+      selectBarChartType(v.getAnalysisPanelView());
+
+      v.getAnalysisPanelView().getGenerateChartButton().doClick();
+
+      assertTrue(chartHostHasXChartPanel(v.getAnalysisPanelView()));
+    } finally {
+      Files.deleteIfExists(temp);
+    }
+  }
+
+  private static void reloadModelFromCsv(ExpenseTrackerController c, Path path) throws IOException {
+    ExpenseTrackerModel m = c.getModel();
+    while (!m.getTransactions().isEmpty()) {
+      m.removeTransaction(0);
+    }
+    CSVImporter importer = new CSVImporter();
+    List<Transaction> imported = importer.importTransactions(path.toString());
+    for (Transaction t : imported) {
+      m.addTransaction(t);
+    }
+    c.getView().refresh();
+  }
+
+  private static JPanel getChartHost(AnalysisPanelView ap) throws Exception {
+    Field f = AnalysisPanelView.class.getDeclaredField("chartHost");
+    f.setAccessible(true);
+    return (JPanel) f.get(ap);
+  }
+
+  private static boolean isChartHostPlaceholder(AnalysisPanelView ap) throws Exception {
+    JPanel host = getChartHost(ap);
+    if (host.getComponentCount() != 1) {
+      return false;
+    }
+    return !(host.getComponent(0) instanceof XChartPanel);
+  }
+
+  private static boolean chartHostHasXChartPanel(AnalysisPanelView ap) throws Exception {
+    JPanel host = getChartHost(ap);
+    if (host.getComponentCount() < 1) {
+      return false;
+    }
+    return host.getComponent(0) instanceof XChartPanel;
+  }
+
+  @SuppressWarnings("unchecked")
+  private static void selectBarChartType(AnalysisPanelView ap) throws Exception {
+    Field f = AnalysisPanelView.class.getDeclaredField("chartTypeCombo");
+    f.setAccessible(true);
+    JComboBox<String> combo = (JComboBox<String>) f.get(ap);
+    combo.setSelectedIndex(1);
+  }
+
+  /** Dismisses JOptionPane error dialogs (title "Error") so modal tests do not block indefinitely. */
+  private static Thread startDismissErrorDialogs() {
+    Thread t = new Thread(() -> {
+      while (!Thread.currentThread().isInterrupted()) {
+        try {
+          Thread.sleep(30);
+          SwingUtilities.invokeLater(() -> {
+            for (Window w : Window.getWindows()) {
+              if (w instanceof JDialog d && d.isShowing() && "Error".equals(d.getTitle())) {
+                d.dispose();
+              }
+            }
+          });
+        } catch (InterruptedException e) {
+          break;
+        }
+      }
+    }, "dismiss-error-dialogs");
+    t.setDaemon(true);
+    t.start();
+    return t;
   }
 }
